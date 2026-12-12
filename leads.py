@@ -41,11 +41,11 @@ salvar_csv(leads)
 # Lê o leads.csv e devolve a lista de dicionários
 def ler_csv():
     # Abre o leads.csv para leitura
-    whit open("leads.csv", encoding="utf-8") as arquivo:
-    # O DirectReader transforma cada linha do CSV em um dicionário
-    leitor = csv.DictReader(arquivo)
-    # Converte o leitor em lista e devolve para quem chamou
-    return list(leitor)
+    with open("leads.csv", encoding="utf-8") as arquivo:
+        # O DirectReader transforma cada linha do CSV em um dicionário
+        leitor = csv.DictReader(arquivo)
+        # Converte o leitor em lista e devolve para quem chamou
+        return list(leitor)
 
 # Avisa que o arquivo foi salvo
 print("Arquivo leads.csv salvo.")
