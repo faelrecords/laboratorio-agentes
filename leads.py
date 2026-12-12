@@ -13,6 +13,15 @@ def salvar_csv(leads):
         # Escreve uma linha para cada lead recebido
         escritor.writerows(leads)
 
+# Lê o leads.csv e devolve a lista de dicionários
+def ler_csv():
+    # Abre o leads.csv para leitura
+    with open("leads.csv", encoding="utf-8") as arquivo:
+        # O DirectReader transforma cada linha do CSV em um dicionário
+        leitor = csv.DictReader(arquivo)
+        # Converte o leitor em lista e devolve para quem chamou
+        return list(leitor)
+
 # Lista de leads: cada lead é um dicionário com nome, telefone e origem
 leads = [
     {"nome": "Maria Silva", "telefone": "37999990000", "origem": "Instagram"},
@@ -37,15 +46,6 @@ print(contagem)
 
 # Chama a função que salva os leads em CSV
 salvar_csv(leads)
-
-# Lê o leads.csv e devolve a lista de dicionários
-def ler_csv():
-    # Abre o leads.csv para leitura
-    with open("leads.csv", encoding="utf-8") as arquivo:
-        # O DirectReader transforma cada linha do CSV em um dicionário
-        leitor = csv.DictReader(arquivo)
-        # Converte o leitor em lista e devolve para quem chamou
-        return list(leitor)
 
 # Avisa que o arquivo foi salvo
 print("Arquivo leads.csv salvo.")
