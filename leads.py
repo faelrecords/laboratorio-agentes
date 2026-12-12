@@ -1,3 +1,18 @@
+# Módulos usados pelo script: csv para planilha, Counter para contagem
+import csv
+from collections import Counter
+
+# Salva a lista de leads no arquivo leads.csv
+def salvar_csv(leads):
+    # Abre (ou criar) o arquivo leads.csv para escrita
+    with open("leads.csv", "w", newline="", encoding="utf-8") as arquivo:
+        # Cria o escritor que transforma dicionários em linhas do csv
+        escritor = csv.DictWriter(arquivo, fieldnames=["nome", "telefone", "origem"])
+        # Escreve a primeira linha, com os nomes das colunas
+        escritor.writeheader()
+        # Escreve uma linha para cada lead recebido
+        escritor.writerows(leads)
+
 # Lista de leads: cada lead é um dicionário com nome, telefone e origem
 leads = [
     {"nome": "Maria Silva", "telefone": "37999990000", "origem": "Instagram"},
@@ -14,26 +29,29 @@ instagram = [lead for lead in leads if lead["origem"] == "Instagram"]
 # Mostra quantos leads do Instagram foram encontrados
 print(f"Leads do Instagram: {len(instagram)}")
 
-# Importa o Counter, que conta quantas vezes cada item aparece
-from collections import Counter
-
 # Conta quantos leads vieram de cada origem
 contagem = Counter(lead["origem"] for lead in leads)
 
 # Imprime o resultado da contagem
 print(contagem)
 
-# Importa o módulo csv, que escreve arquivos no formato de planilha
-import csv
+# Chama a função que salva os leads em CSV
+salvar_csv(leads)
 
-# Abre (ou cria) o arquivo leads.csv para escrita
-with open("leads.csv", "w", newline="", encoding="utf-8") as arquivo:
-    # Cria o escritor que sabe transformar dicionários em linhas do CSV
-    escritor = csv.DictWriter(arquivo, fieldnames=["nome", "telefone", "origem"])
-    # Escreve a primeira linha, com os nomes das colunas
-    escritor.writeheader()
-    # Escreve uma linha para cada lead da lista
-    escritor.writerows(leads)
+# Lê o leads.csv e devolve a lista de dicionários
+def ler_csv():
+    # Abre o leads.csv para leitura
+    whit open("leads.csv", encoding="utf-8") as arquivo:
+    # O DirectReader transforma cada linha do CSV em um dicionário
+    leitor = csv.DictReader(arquivo)
+    # Converte o leitor em lista e devolve para quem chamou
+    return list(leitor)
 
 # Avisa que o arquivo foi salvo
 print("Arquivo leads.csv salvo.")
+
+# Chama a função que lê os leads do CSV
+leads_lidos = ler_csv()
+
+# Mostra quantos leads foram lidos do arquivo
+print(f"Leads lidos do CSV: {len(leads_lidos)}")
