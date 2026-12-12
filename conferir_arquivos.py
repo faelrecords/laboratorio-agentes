@@ -32,6 +32,11 @@ def montar_relatorio(pasta, arquivos):
 caminho = sys.argv[1] if len(sys.argv) > 1 else "."
 pasta = Path(caminho)
 
+# Se a pasta não existir, avisa e encerra sem traceback
+if not pasta.exists():
+    print(f"Erro: a pasta '{caminho}' não existe.")
+    sys.exit(1)
+
 # Chama a função para listar os arquivos da pasta escolhida
 arquivos = listar_arquivos(pasta)
 
