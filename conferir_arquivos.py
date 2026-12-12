@@ -9,6 +9,24 @@ from collections import Counter     # conta itens repetidos
 def listar_arquivos(pasta):
     return [a for a in pasta.rglob("*") if a.is_file()]
 
+# Recebe a pasta e a lista de arquivo, e devolve o texto do relatório pronto
+def montar_relatorio(pasta, arquivos):
+    linhas = []
+    linhas.append(f"Pasta Conferida: {pasta}")
+    linhas.append(f"Total de arquivos: {len(arquivos)}")
+    linhas.append("")
+    
+    for arquivo in sorted(arquivos):
+        tamanho_kb = arquivo.stat().st_size / 1024
+        caminho_relativo = arquivo.relative_to(pasta)
+        linhas.append(f"- {caminho_relativo} ({tamanho_kb:.1f} KB)")
+
+    contagem = Counter(a.suffix for a in arquivos)
+    linhas.append("")
+    linhas.append(f"Por extensão: {dict(contagem)}")
+
+    return "\n".join(linhas)
+
 
 # Se você passar uma pasta no terminal, usa ela; senão, usa a pasta atual (".")
 caminho = sys.argv[1] if len(sys.argv) > 1 else "."
@@ -17,25 +35,8 @@ pasta = Path(caminho)
 # Chama a função para listar os arquivos da pasta escolhida
 arquivos = listar_arquivos(pasta)
 
-# Monta as linhas do relatório numa lista
-linhas = []
-linhas.append(f"Pasta conferida: {pasta}")
-linhas.append(f"Total de arquivos: {len(arquivos)}")
-linhas.append("")
-
-# Para cada arquivo, em ordem alfabética, mostra caminho e tamanho
-for arquivo in sorted(arquivos):
-    tamanho_kb = arquivo.stat().st_size / 1024
-    caminho_relativo = arquivo.relative_to(pasta)
-    linhas.append(f"- {caminho_relativo} ({tamanho_kb:.1f} KB)")
-
-# Conta quantos arquivos existem de cada extensão
-contagem = Counter(a.suffix for a in arquivos)
-linhas.append("")
-linhas.append(f"Por extensão: {dict(contagem)}")
-
-# Junta as linhas num texto só e salva no arquivo relatorio.txt
-relatorio = "\n".join(linhas)
+# Chama a função que monta o texto do relatório
+relatorio = montar_relatorio(pasta, arquivos)
 Path("relatorio.txt").write_text(relatorio, encoding="utf-8")
 
 # Mostra o relatório no terminal e avisa onde ele foi salvo
