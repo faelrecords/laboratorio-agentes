@@ -1,6 +1,8 @@
 # Módulos usados pelo script: csv para planilha, Counter para contagem
+# unicodedata separa letras dos acentos, para podermos removê-los
 import csv
 from collections import Counter
+import unicodedata
 
 # Salva a lista de leads no arquivo leads.csv
 def salvar_csv(leads):
@@ -55,6 +57,17 @@ def limpar_lead(lead):
         "origem": limpar_texto(lead["origem"]),
     }  
 
+# Transforma um nome em nome de arquivo seguro: sem acento, sem espaço, sem símbolo
+def nome_arquivo(nome):
+    # Separa cada letra do seu acento: "ã" vira "a" + acento solto
+    decomposto = unicodedata.normalize("NFKD", nome)
+    # Mantém só os caracteres que não são acento solto
+    sem_acento = "".join(c for c in decomposto if not unicodedata.combining(c))
+    # Baixa a caixa e troca qualquer sequência de não-letra/número por hífen
+    seguro = "".join(c if c.isalnum() else "-" for c in sem_acento.lower())
+    # Junta hífens repetidos e apara hífen das pontas
+    return "-".join(parte for parte in seguro.split("-") if parte)
+
 # Lista de leads como chegam do mundo real: com sujeira
 leads = [
     {"nome": "  Maria Silva  ", "telefone": "(37) 99999-0000", "origem": "instagram"},
@@ -94,3 +107,7 @@ leads_lidos = ler_csv()
 
 # Mostra quantos leads foram lidos do arquivo
 print(f"Leads lidos do CSV: {len(leads_lidos)}")
+
+# Testa o nome de arquivo seguro para cada lead
+for lead in leads:
+    print(f"{lead['nome']} -> {nome_arquivo(lead['nome'])}.mp3")
