@@ -22,18 +22,57 @@ def ler_csv():
         # Converte o leitor em lista e devolve para quem chamou
         return list(leitor)
 
-# Lista de leads: cada lead é um dicionário com nome, telefone e origem
+# Limpa um texto: tira espaços das pontas e padroniza a caixa
+def limpar_texto(texto):
+    # strip() remove espaços do começo e do fim
+    # lower() coloca tudo em minúsculas
+    return texto.strip().lower()
+
+# Limpa um telefone: mantém só os dígitos e remove o código do país
+def limpar_telefone(telefone):
+    # Junta apenas os caracteres que são dígitos, descartando o resto
+    digitos = "".join(caractere for caractere in telefone if caractere.isdigit())
+    # Se começar com 55 e tiver tamanho de número com código do país, corta o 55
+    if digitos.startswith("55") and len(digitos) > 11:
+        digitos = digitos[2:]
+    # Devolve o telefone padronizado, só com DDD e número
+    return digitos
+
+# Limpa um nome: apara pontas, junta espaços repetidos e padroniza a caixa
+def limpar_nome(nome):
+    # split() quebra o nome em palavras, descartando espaços repetidos
+    # join() remonta com um único espaço entre cada palavra
+    nome = " ".join(nome.split())
+    # title() coloca a primeira letra de cada palavra em maiúscula
+    return nome.title()
+
+# Recebe um lead sujo e devolve um lead novo, com todos os campos limpos
+def limpar_lead(lead):
+    # Monta um dicionário novo, campo a campo, usando as limpezas
+    return {
+        "nome": limpar_nome(lead["nome"]),
+        "telefone": limpar_telefone(lead["telefone"]),
+        "origem": limpar_texto(lead["origem"]),
+    }  
+
+# Lista de leads como chegam do mundo real: com sujeira
 leads = [
-    {"nome": "Maria Silva", "telefone": "37999990000", "origem": "Instagram"},
-    {"nome": "João Pedro", "telefone": "37988880000", "origem": "Google"},
-    {"nome": "Ana Costa", "telefone": "37977770000", "origem": "Instagram"},
+    {"nome": "  Maria Silva  ", "telefone": "(37) 99999-0000", "origem": "instagram"},
+    {"nome": "João  Pedro", "telefone": "37 98888-0000", "origem": "Google "},
+    {"nome": "ANA COSTA", "telefone": "+55 37 97777-0000", "origem": "INSTAGRAM"},
 ]
-    # Percorre a lista e imprime cada lead em uma linha formatada
+
+# Limpa todos os leads de uma vez; daqui para baixo, só dado limpo
+leads = [limpar_lead(lead) for lead in leads]
+
+# Percorre a lista e imprime cada lead em uma linha formatada
 for lead in leads:
+    # Imprime o lead com nome e telefone já limpos
+    # Imprime cada lead, que já chega limpo da lista
     print(f"{lead['nome']} - {lead['telefone']} ({lead['origem']})")
 
-    # Filtra só os leads que vieram do Instagram
-instagram = [lead for lead in leads if lead["origem"] == "Instagram"]
+# Filtra só os leads do Instagram
+instagram = [lead for lead in leads if lead["origem"] == "instagram"]
 
 # Mostra quantos leads do Instagram foram encontrados
 print(f"Leads do Instagram: {len(instagram)}")
